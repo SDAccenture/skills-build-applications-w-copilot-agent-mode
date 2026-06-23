@@ -1,5 +1,6 @@
 /**
  * Seed script for OctoFit database
+ * Seed the octofit_db database with test data
  * Run with: `npm run seed` (uses ts-node-dev)
  */
 import { connectDatabase, disconnectDatabase } from "../config/database";
