@@ -1,15 +1,16 @@
-import mongoose from "mongoose";
-import { User } from "./models/User";
-import { Activity } from "./models/Activity";
-import { Team } from "./models/Team";
-
-const MONGODB_URI = process.env.MONGODB_URI || "mongodb://localhost:27017/octofit";
+/**
+ * Seed script for OctoFit database
+ * Run with: `npm run seed` (uses ts-node-dev)
+ */
+import { connectDatabase, disconnectDatabase } from "../config/database";
+import { User } from "../models/User";
+import { Activity } from "../models/Activity";
+import { Team } from "../models/Team";
 
 const seedDatabase = async () => {
   try {
-    // Connect to MongoDB
-    await mongoose.connect(MONGODB_URI);
-    console.log("✓ Connected to MongoDB");
+    await connectDatabase();
+    console.log("✓ Connected to MongoDB (octofit_db)");
 
     // Clear existing data
     await User.deleteMany({});
@@ -22,7 +23,7 @@ const seedDatabase = async () => {
       {
         username: "alice_runner",
         email: "alice@octofit.com",
-        password: "hashed_password_1", // In production, use bcrypt
+        password: "hashed_password_1",
         firstName: "Alice",
         lastName: "Runner",
         profilePicture: "https://i.pravatar.cc/150?img=1",
@@ -65,7 +66,6 @@ const seedDatabase = async () => {
     // Create sample activities
     const now = new Date();
     const activities = await Activity.insertMany([
-      // Alice's activities
       {
         userId: users[0]._id,
         activityType: "running",
@@ -84,7 +84,6 @@ const seedDatabase = async () => {
         notes: "Evening run with faster pace",
         date: new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000),
       },
-      // Bob's activities
       {
         userId: users[1]._id,
         activityType: "cycling",
@@ -103,7 +102,6 @@ const seedDatabase = async () => {
         notes: "Long distance cycling",
         date: new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000),
       },
-      // Charlie's activities
       {
         userId: users[2]._id,
         activityType: "swimming",
@@ -122,7 +120,6 @@ const seedDatabase = async () => {
         notes: "Ocean swimming",
         date: new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000),
       },
-      // Diana's activities
       {
         userId: users[3]._id,
         activityType: "gym",
@@ -139,7 +136,6 @@ const seedDatabase = async () => {
         notes: "Cardio and core workout",
         date: new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000),
       },
-      // Evan's activities
       {
         userId: users[4]._id,
         activityType: "walking",
@@ -190,7 +186,7 @@ const seedDatabase = async () => {
     console.log(`  - Activities: ${activities.length}`);
     console.log(`  - Teams: ${teams.length}`);
 
-    await mongoose.disconnect();
+    await disconnectDatabase();
     console.log("\n✓ Disconnected from MongoDB");
     process.exit(0);
   } catch (error) {

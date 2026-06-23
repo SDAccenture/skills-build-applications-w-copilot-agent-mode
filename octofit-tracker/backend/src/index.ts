@@ -1,6 +1,11 @@
 import express from "express";
-import mongoose from "mongoose";
 import healthRoutes from "./routes/healthRoutes";
+import usersRoutes from "./routes/usersRoutes";
+import activitiesRoutes from "./routes/activitiesRoutes";
+import teamsRoutes from "./routes/teamsRoutes";
+import leaderboardRoutes from "./routes/leaderboardRoutes";
+import workoutsRoutes from "./routes/workoutsRoutes";
+import { connectDatabase } from "./config/database";
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -16,12 +21,16 @@ app.get("/", (_req, res) => {
 });
 
 app.use("/api", healthRoutes);
+app.use("/api/users", usersRoutes);
+app.use("/api/activities", activitiesRoutes);
+app.use("/api/teams", teamsRoutes);
+app.use("/api/leaderboard", leaderboardRoutes);
+app.use("/api/workouts", workoutsRoutes);
 
 // Database connection
-mongoose
-  .connect(MONGODB_URI)
+connectDatabase()
   .then(() => {
-    console.log("Connected to MongoDB");
+    console.log("Connected to MongoDB (octofit_db)");
     app.listen(PORT, () => {
       console.log(`Server listening on port ${PORT}`);
     });
